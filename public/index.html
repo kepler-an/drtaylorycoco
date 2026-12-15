@@ -6,38 +6,122 @@
   <title>Galería</title>
   <link rel="stylesheet" href="/assets/css/base.css">
   <style>
-    .cabecera {
-      text-align: center;
-      padding: 4rem 1rem 2rem;
+    /* ---------- Fondo: estrellas, corazones flotando, scanlines ---------- */
+    .cielo {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
     }
-    .cabecera h1 {
-      font-size: clamp(1.1rem, 4vw, 2rem);
+    .estrella {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--hueso);
+      opacity: .5;
+    }
+    .flotante {
+      position: absolute;
+      bottom: -40px;
+      opacity: .28;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background:
+        repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.18) 2px 4px),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+    }
+
+    main, .hero { position: relative; z-index: 1; }
+
+    /* ---------- Hero con el mensaje ---------- */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.5rem, 4vw, 2.5rem);
+      padding: 3rem 16px 5rem;
+      text-align: center;
+    }
+
+    .mensaje {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(1.2rem, 3.5vw, 2rem);
+      max-width: 1100px;
+    }
+    .linea { display: block; line-height: 1.6; }
+    .palabra { display: inline-block; white-space: nowrap; }
+    .letra { display: inline-block; }
+
+    .linea-1 {
+      font-size: clamp(1.35rem, 5.4vw, 3.6rem);
+      text-transform: uppercase;
+      color: var(--rosa);
+      text-shadow:
+        .08em .08em 0 var(--sangre),
+        .16em .16em 0 var(--sombra);
+    }
+    .linea-2 {
+      font-size: clamp(.8rem, 2.5vw, 1.6rem);
       color: var(--hueso);
+      text-shadow: .12em .12em 0 var(--morado);
+      max-width: 34ch;
+    }
+    .linea-3 {
+      font-size: clamp(1.2rem, 4.6vw, 3rem);
+      text-transform: uppercase;
+      color: var(--vela);
+      text-shadow:
+        .08em .08em 0 var(--sangre),
+        .16em .16em 0 var(--sombra);
+    }
+    .corona { display: block; margin: 0 auto .4em; width: clamp(54px, 9vw, 90px); height: auto; }
+
+    .latidos { display: flex; gap: 1rem; color: var(--rosa); }
+    .latidos svg { width: clamp(21px, 3vw, 28px); height: auto; }
+
+    .bajar {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      min-height: 44px;
+      padding: .6rem 1rem;
+      font-family: var(--font-titulo);
+      font-size: .6rem;
+      color: var(--niebla);
+      text-decoration: none;
+    }
+    .bajar:hover, .bajar:focus-visible { color: var(--vela); }
+    .bajar:focus-visible, .tarjeta:focus-visible { outline: 3px solid var(--vela); outline-offset: 4px; }
+
+    /* ---------- Galería ---------- */
+    .seccion-titulo {
+      text-align: center;
+      padding: 2rem 16px 1rem;
+    }
+    .seccion-titulo h2 {
+      font-size: clamp(.95rem, 3.2vw, 1.6rem);
       text-shadow: var(--pixel) var(--pixel) 0 var(--morado);
     }
-    .cabecera p {
-      margin-top: 1rem;
-      color: var(--niebla);
-    }
-    .velas {
-      font-size: 1.6rem;
-      margin-bottom: 1.2rem;
-      letter-spacing: 1rem;
-    }
-    .velas span { display: inline-block; animation: titila 1.6s steps(2) infinite; }
-    .velas span:nth-child(2) { animation-delay: .4s; }
-    .velas span:nth-child(3) { animation-delay: .8s; }
-    @keyframes titila { 50% { opacity: .55; } }
+    .seccion-titulo p { margin-top: .8rem; color: var(--niebla); }
 
     .galeria {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
       gap: 2.5rem;
       max-width: 960px;
       margin: 0 auto;
-      padding: 1rem 1.5rem 4rem;
+      padding: 1.5rem 16px 5rem;
     }
-
     .tarjeta {
       display: flex;
       flex-direction: column;
@@ -45,49 +129,161 @@
       padding: 1.5rem;
       color: inherit;
       text-decoration: none;
-      transition: transform .1s steps(2);
+      transition: transform .15s steps(2);
     }
+    a.tarjeta { cursor: pointer; }
     a.tarjeta:hover { transform: translateY(calc(var(--pixel) * -2)); }
-    a.tarjeta:hover h2 { color: var(--vela); }
-
-    .tarjeta .icono { font-size: 2.4rem; }
-    .tarjeta h2 { font-size: .8rem; }
+    a.tarjeta:hover h3 { color: var(--vela); }
+    .tarjeta .icono { height: 48px; width: auto; align-self: flex-start; }
+    .tarjeta h3 { font-size: .8rem; }
     .tarjeta p { color: var(--niebla); }
     .tarjeta .estado {
       margin-top: auto;
       font-family: var(--font-titulo);
       font-size: .55rem;
+      line-height: 1.8;
       color: var(--veneno);
     }
-
     .tarjeta.sellada { opacity: .6; cursor: not-allowed; }
     .tarjeta.sellada .icono { filter: grayscale(1); }
     .tarjeta.sellada .estado { color: var(--sangre); }
 
-    footer {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--niebla);
-      font-size: 1.1rem;
+    /* Ráfaga de corazones al tocar */
+    .chispa {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      color: var(--rosa);
+    }
+
+    /* ---------- Animaciones (solo si no se pidió reducir movimiento) ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .letra {
+        opacity: 0;
+        animation:
+          aparecer .01s steps(1) forwards,
+          ola 2.4s steps(4) infinite;
+        animation-delay: var(--entra), var(--ola);
+      }
+      @keyframes aparecer { to { opacity: 1; } }
+      @keyframes ola {
+        0%, 100% { transform: translateY(0); }
+        25%      { transform: translateY(-.12em); }
+        50%      { transform: translateY(0); }
+      }
+
+      .corona { animation: flotar 2s steps(2) infinite; }
+      @keyframes flotar { 50% { transform: translateY(-4px); } }
+
+      .latidos svg { animation: latir 1s steps(2) infinite; }
+      .latidos svg:nth-child(2) { animation-delay: .25s; }
+      .latidos svg:nth-child(3) { animation-delay: .5s; }
+      @keyframes latir { 50% { transform: scale(1.25); } }
+
+      .bajar span { animation: rebote 1.2s steps(2) infinite; display: inline-block; }
+      @keyframes rebote { 50% { transform: translateY(4px); } }
+
+      .estrella { animation: titilar var(--d) steps(2) infinite; }
+      @keyframes titilar { 50% { opacity: .1; } }
+
+      .flotante { animation: subir var(--d) steps(48) infinite; animation-delay: var(--delay); }
+      @keyframes subir {
+        from { transform: translateY(0); }
+        to   { transform: translateY(calc(-100svh - 80px)); }
+      }
+
+      .chispa { animation: estallar .7s steps(7) forwards; }
+      @keyframes estallar {
+        to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+      }
     }
   </style>
 </head>
 <body>
-  <header class="cabecera">
-    <div class="velas" aria-hidden="true"><span>🕯️</span><span>🕯️</span><span>🕯️</span></div>
-    <h1>Galería de Rarezas</h1>
-    <p>Pequeños regalos guardados en la cripta</p>
+  <div class="cielo" id="cielo" aria-hidden="true"></div>
+
+  <header class="hero">
+    <h1 class="mensaje" aria-label="Te amo mi amor hermosa, lo más precioso de mi vida eres tú, mi reina hermosa">
+      <span class="linea linea-1" data-texto="Te amo mi amor hermosa"></span>
+      <span class="linea linea-2" data-texto="lo más precioso de mi vida eres tú"></span>
+      <span class="linea linea-3" data-texto="mi reina hermosa" data-corona></span>
+    </h1>
+    <div class="latidos" id="latidos" aria-hidden="true"></div>
+    <a class="bajar" href="#galeria">Ver regalos <span aria-hidden="true">▼</span></a>
   </header>
 
-  <main class="galeria" id="galeria"></main>
+  <main>
+    <section class="seccion-titulo" id="galeria">
+      <h2>Galería de Rarezas</h2>
+      <p>Pequeños regalos guardados</p>
+    </section>
+    <div class="galeria" id="lista"></div>
+  </main>
 
-  <footer>hecho con cariño, pixel por pixel</footer>
-
+  <script src="/assets/js/sprites.js"></script>
   <script src="/assets/js/proyectos.js"></script>
   <script>
-    const hoy = new Date();
-    const galeria = document.getElementById("galeria");
+    const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    /* ---- Mensaje letra por letra (efecto máquina de escribir + ola) ---- */
+    let n = 0;
+    const PAUSA_ENTRE_LINEAS = 8; // "letras" de pausa
+    for (const linea of document.querySelectorAll(".linea")) {
+      let html = linea.hasAttribute("data-corona") ? sprite("corona", 9, "corona") : "";
+      const palabras = linea.dataset.texto.split(" ");
+      palabras.forEach((palabra, i) => {
+        html += `<span class="palabra" aria-hidden="true">`;
+        for (const c of palabra) {
+          html += `<span class="letra" style="--entra:${n * 55}ms;--ola:${n * 55 + 1800 + n * 40}ms">${c}</span>`;
+          n++;
+        }
+        html += `</span>`;
+        if (i < palabras.length - 1) { html += " "; n++; }
+      });
+      linea.innerHTML = html;
+      n += PAUSA_ENTRE_LINEAS;
+    }
+
+    /* ---- Corazones que laten bajo el mensaje ---- */
+    document.getElementById("latidos").innerHTML =
+      sprite("corazon", 4) + sprite("corazon", 4) + sprite("corazon", 4);
+
+    /* ---- Cielo: estrellas y corazones flotando ---- */
+    const cielo = document.getElementById("cielo");
+    const azar = (a, b) => a + Math.random() * (b - a);
+    let cieloHtml = "";
+    for (let i = 0; i < 45; i++) {
+      cieloHtml += `<span class="estrella" style="left:${azar(0, 100)}%;top:${azar(0, 100)}%;--d:${azar(1.5, 4).toFixed(1)}s"></span>`;
+    }
+    const tonos = ["var(--rosa)", "var(--sangre)", "var(--morado)"];
+    for (let i = 0; i < 16; i++) {
+      const d = azar(10, 20);
+      cieloHtml += `<span class="flotante" style="left:${azar(0, 96)}%;color:${tonos[i % 3]};--d:${d.toFixed(1)}s;--delay:-${azar(0, d).toFixed(1)}s">${sprite("corazon", Math.round(azar(2, 4)))}</span>`;
+    }
+    cielo.innerHTML = cieloHtml;
+
+    /* ---- Ráfaga de corazones al tocar la pantalla ---- */
+    if (!sinMovimiento) {
+      addEventListener("pointerdown", (e) => {
+        for (let i = 0; i < 8; i++) {
+          const ang = (Math.PI * 2 * i) / 8;
+          const dist = azar(40, 80);
+          const el = document.createElement("span");
+          el.className = "chispa";
+          el.style.left = e.clientX - 10 + "px";
+          el.style.top = e.clientY - 9 + "px";
+          el.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+          el.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+          el.innerHTML = sprite("corazon", 3);
+          document.body.appendChild(el);
+          el.addEventListener("animationend", () => el.remove());
+        }
+      });
+    }
+
+    /* ---- Galería ---- */
+    const hoy = new Date();
+    const lista = document.getElementById("lista");
     for (const p of window.PROYECTOS) {
       const fechaAbre = new Date(p.abre + "T00:00:00");
       const abierto = hoy >= fechaAbre;
@@ -97,12 +293,12 @@
       el.className = "tarjeta marco-pixel" + (abierto ? "" : " sellada");
       if (abierto) el.href = `/proyectos/${p.slug}/`;
       el.innerHTML = `
-        <span class="icono">${p.icono}</span>
-        <h2>${p.titulo}</h2>
-        <p>${p.descripcion}</p>
+        ${sprite(p.icono, 6, "icono")}
+        <h3>${p.titulo}</h3>
+        ${p.descripcion ? `<p>${p.descripcion}</p>` : ""}
         <span class="estado">${abierto ? "▶ ABRIR" : "✝ SELLADO HASTA EL " + fechaTxt.toUpperCase()}</span>
       `;
-      galeria.appendChild(el);
+      lista.appendChild(el);
     }
   </script>
 </body>
