@@ -1,0 +1,29 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code (config local)
+.claude/settings.local.json
+
+# Variables de entorno / secretos
+.env
+.env.*
+
+# Dependencias y builds (por si algún proyecto los usa)
+node_modules/
+dist/
+.cache/
+
+# Cloudflare / Wrangler local
+.wrangler/
+.dev.vars
+
+# Logs
+*.log
