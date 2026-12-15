@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Galería</title>
+  <title>Dr Apollo y Coco</title>
   <link rel="stylesheet" href="/assets/css/base.css">
   <style>
     /* ---------- Fondo: estrellas, corazones flotando, scanlines ---------- */
@@ -51,7 +51,49 @@
       text-align: center;
     }
 
+    .sr {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+
+    .titulo-sitio {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(.6rem, 2.5vw, 1.6rem);
+      margin-bottom: clamp(.5rem, 3vw, 2rem);
+    }
+    .titulo-sitio h1 {
+      display: flex;
+      flex-direction: column;
+      gap: .5em;
+    }
+    .t-nombres {
+      font-size: clamp(1.05rem, 4.4vw, 3rem);
+      color: var(--hueso);
+      text-shadow:
+        .1em .1em 0 var(--morado),
+        .2em .2em 0 var(--sombra);
+    }
+    .t-sub {
+      font-family: var(--font-texto);
+      font-size: clamp(1.5rem, 5vw, 3rem);
+      text-transform: uppercase;
+      letter-spacing: clamp(.1em, 1.2vw, .25em);
+      color: var(--rosa);
+      line-height: 1;
+    }
+    .murcielago { width: clamp(39px, 6.5vw, 78px); height: auto; aspect-ratio: 13 / 7; flex-shrink: 0; color: var(--morado); }
+    .murcielago.der { transform: scaleX(-1); }
+
+    .separador {
+      width: min(320px, 70%);
+      height: 4px;
+      background: repeating-linear-gradient(to right, var(--lapida) 0 8px, transparent 8px 16px);
+    }
+
     .mensaje {
+      font-family: var(--font-titulo);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -61,6 +103,7 @@
     .linea { display: block; line-height: 1.6; }
     .palabra { display: inline-block; white-space: nowrap; }
     .letra { display: inline-block; }
+    .letra.oculta { visibility: hidden; }
 
     .linea-1 {
       font-size: clamp(1.35rem, 5.4vw, 3.6rem);
@@ -158,18 +201,24 @@
 
     /* ---------- Animaciones (solo si no se pidió reducir movimiento) ---------- */
     @media (prefers-reduced-motion: no-preference) {
-      .letra {
-        opacity: 0;
-        animation:
-          aparecer .01s steps(1) forwards,
-          ola 2.4s steps(4) infinite;
-        animation-delay: var(--entra), var(--ola);
-      }
-      @keyframes aparecer { to { opacity: 1; } }
+      .letra { animation: ola 2.4s steps(4) infinite; animation-delay: var(--ola); }
       @keyframes ola {
         0%, 100% { transform: translateY(0); }
         25%      { transform: translateY(-.12em); }
         50%      { transform: translateY(0); }
+      }
+
+      .murcielago { animation: aletear .5s steps(1) infinite; }
+      .murcielago.der { animation-name: aletear-der; }
+      @keyframes aletear     { 50% { transform: scaleY(.6) translateY(-3px); } }
+      @keyframes aletear-der { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) scaleY(.6) translateY(-3px); } }
+
+      .t-nombres { animation: vela 3s steps(1) infinite; }
+      @keyframes vela {
+        0%, 100% { opacity: 1; }
+        92% { opacity: .82; }
+        94% { opacity: 1; }
+        96% { opacity: .88; }
       }
 
       .corona { animation: flotar 2s steps(2) infinite; }
@@ -203,11 +252,21 @@
   <div class="cielo" id="cielo" aria-hidden="true"></div>
 
   <header class="hero">
-    <h1 class="mensaje" aria-label="Te amo mi amor hermosa, lo más precioso de mi vida eres tú, mi reina hermosa">
+    <div class="titulo-sitio">
+      <span id="bat-izq"></span>
+      <h1>
+        <span class="t-nombres">Dr Apollo y Coco,</span>
+        <span class="t-sub">aposento de amor</span>
+      </h1>
+      <span id="bat-der"></span>
+    </div>
+    <div class="separador" aria-hidden="true"></div>
+    <p class="mensaje">
+      <span class="sr">Te amo mi amor hermosa, lo más precioso de mi vida eres tú, mi reina hermosa</span>
       <span class="linea linea-1" data-texto="Te amo mi amor hermosa"></span>
       <span class="linea linea-2" data-texto="lo más precioso de mi vida eres tú"></span>
       <span class="linea linea-3" data-texto="mi reina hermosa" data-corona></span>
-    </h1>
+    </p>
     <div class="latidos" id="latidos" aria-hidden="true"></div>
     <a class="bajar" href="#galeria">Ver regalos <span aria-hidden="true">▼</span></a>
   </header>
@@ -234,7 +293,8 @@
       palabras.forEach((palabra, i) => {
         html += `<span class="palabra" aria-hidden="true">`;
         for (const c of palabra) {
-          html += `<span class="letra" style="--entra:${n * 55}ms;--ola:${n * 55 + 1800 + n * 40}ms">${c}</span>`;
+          const clase = sinMovimiento ? "letra" : "letra oculta";
+          html += `<span class="${clase}" data-t="${n * 55}" style="--ola:${n * 55 + 1800 + n * 40}ms">${c}</span>`;
           n++;
         }
         html += `</span>`;
@@ -243,6 +303,30 @@
       linea.innerHTML = html;
       n += PAUSA_ENTRE_LINEAS;
     }
+
+    /* Máquina de escribir guiada por el reloj: si el navegador se salta
+       cuadros (scroll, toques en el celular), se pone al día solo. */
+    if (!sinMovimiento) {
+      const letras = [...document.querySelectorAll(".letra.oculta")];
+      const inicio = performance.now();
+      let i = 0;
+      const revelarHasta = (t) => {
+        while (i < letras.length && +letras[i].dataset.t <= t) letras[i++].classList.remove("oculta");
+      };
+      const paso = (ahora) => {
+        revelarHasta(ahora - inicio);
+        if (i < letras.length) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+      // Respaldo: pase lo que pase, al final todo queda visible.
+      const total = letras.length ? +letras[letras.length - 1].dataset.t : 0;
+      setTimeout(() => revelarHasta(Infinity), total + 600);
+      document.addEventListener("visibilitychange", () => revelarHasta(performance.now() - inicio));
+    }
+
+    /* ---- Murciélagos del título ---- */
+    document.getElementById("bat-izq").outerHTML = sprite("murcielago", 5, "murcielago");
+    document.getElementById("bat-der").outerHTML = sprite("murcielago", 5, "murcielago der");
 
     /* ---- Corazones que laten bajo el mensaje ---- */
     document.getElementById("latidos").innerHTML =

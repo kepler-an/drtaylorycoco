@@ -25,6 +25,15 @@ const SPRITES = {
     "..XXX..",
     "...X...",
   ],
+  murcielago: [
+    "M...........M",
+    "MM...M.M...MM",
+    "MMM..MMM..MMM",
+    "MMMMMSMSMMMMM",
+    "MMMMMMMMMMMMM",
+    "M.MM.MMM.MM.M",
+    "......M......",
+  ],
   corona: [
     "Y...Y...Y",
     "YY.YYY.YY",
