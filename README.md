@@ -27,4 +27,4 @@ y abrir http://localhost:8000
 
 ## Despliegue
 
-Cloudflare Pages conectado a este repo: preset "None", sin comando de build, directorio de salida `/`.
+Cloudflare Workers (static assets) conectado a este repo. La config está en `wrangler.jsonc`; `.assetsignore` excluye lo que no debe publicarse. Cada push a `main` redespliega.

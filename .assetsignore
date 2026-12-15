@@ -1,0 +1,9 @@
+# Archivos del repo que NO se publican en el sitio
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+README.md
+node_modules
+.wrangler
+.claude
