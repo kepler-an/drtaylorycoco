@@ -1,0 +1,89 @@
+/* ==========================================================
+   Tema compartido: retro pixel + gótico victoriano
+   Todos los proyectos importan este archivo.
+   ========================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+:root {
+  /* Paleta */
+  --noche:      #0d0a12;  /* fondo, casi negro violáceo */
+  --mausoleo:   #1c1526;  /* superficies */
+  --lapida:     #2b2238;  /* superficies elevadas */
+  --sombra:     #06040a;  /* sombras pixel */
+  --hueso:      #e9e1cf;  /* texto principal */
+  --niebla:     #9a8fae;  /* texto secundario */
+  --vela:       #f2b544;  /* acento dorado / llama */
+  --sangre:     #a3243b;  /* acento rojo */
+  --veneno:     #7fbf5a;  /* acento verde pócima */
+  --morado:     #6b3fa0;  /* acento morado */
+
+  --pixel: 4px;           /* unidad de "pixel" para bordes */
+
+  --font-titulo: "Press Start 2P", monospace;
+  --font-texto:  "VT323", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--noche); }
+
+body {
+  min-height: 100vh;
+  background: var(--noche);
+  color: var(--hueso);
+  font-family: var(--font-texto);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+}
+
+img { image-rendering: pixelated; max-width: 100%; }
+
+a { color: var(--vela); }
+
+h1, h2, h3 {
+  font-family: var(--font-titulo);
+  font-weight: normal;
+  line-height: 1.5;
+}
+
+/* Marco pixelado reutilizable: esquinas "recortadas" estilo 8-bit */
+.marco-pixel {
+  background: var(--mausoleo);
+  box-shadow:
+    0 calc(var(--pixel) * -1) 0 0 var(--lapida),
+    0 var(--pixel) 0 0 var(--lapida),
+    calc(var(--pixel) * -1) 0 0 0 var(--lapida),
+    var(--pixel) 0 0 0 var(--lapida),
+    0 0 0 calc(var(--pixel) * 2) var(--sombra);
+}
+
+/* Botón retro */
+.boton-pixel {
+  display: inline-block;
+  font-family: var(--font-titulo);
+  font-size: 0.7rem;
+  padding: 0.9rem 1.2rem;
+  color: var(--noche);
+  background: var(--vela);
+  text-decoration: none;
+  box-shadow: var(--pixel) var(--pixel) 0 var(--sombra);
+}
+.boton-pixel:active { transform: translate(var(--pixel), var(--pixel)); box-shadow: none; }
+
+/* Link para volver a la galería */
+.volver {
+  display: inline-block;
+  margin: 1rem;
+  font-family: var(--font-titulo);
+  font-size: 0.65rem;
+  color: var(--niebla);
+  text-decoration: none;
+}
+.volver:hover { color: var(--vela); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

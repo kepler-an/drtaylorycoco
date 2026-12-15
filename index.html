@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galería</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .cabecera {
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+    }
+    .cabecera h1 {
+      font-size: clamp(1.1rem, 4vw, 2rem);
+      color: var(--hueso);
+      text-shadow: var(--pixel) var(--pixel) 0 var(--morado);
+    }
+    .cabecera p {
+      margin-top: 1rem;
+      color: var(--niebla);
+    }
+    .velas {
+      font-size: 1.6rem;
+      margin-bottom: 1.2rem;
+      letter-spacing: 1rem;
+    }
+    .velas span { display: inline-block; animation: titila 1.6s steps(2) infinite; }
+    .velas span:nth-child(2) { animation-delay: .4s; }
+    .velas span:nth-child(3) { animation-delay: .8s; }
+    @keyframes titila { 50% { opacity: .55; } }
+
+    .galeria {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 2.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem 4rem;
+    }
+
+    .tarjeta {
+      display: flex;
+      flex-direction: column;
+      gap: .8rem;
+      padding: 1.5rem;
+      color: inherit;
+      text-decoration: none;
+      transition: transform .1s steps(2);
+    }
+    a.tarjeta:hover { transform: translateY(calc(var(--pixel) * -2)); }
+    a.tarjeta:hover h2 { color: var(--vela); }
+
+    .tarjeta .icono { font-size: 2.4rem; }
+    .tarjeta h2 { font-size: .8rem; }
+    .tarjeta p { color: var(--niebla); }
+    .tarjeta .estado {
+      margin-top: auto;
+      font-family: var(--font-titulo);
+      font-size: .55rem;
+      color: var(--veneno);
+    }
+
+    .tarjeta.sellada { opacity: .6; cursor: not-allowed; }
+    .tarjeta.sellada .icono { filter: grayscale(1); }
+    .tarjeta.sellada .estado { color: var(--sangre); }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--niebla);
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="velas" aria-hidden="true"><span>🕯️</span><span>🕯️</span><span>🕯️</span></div>
+    <h1>Galería de Rarezas</h1>
+    <p>Pequeños regalos guardados en la cripta</p>
+  </header>
+
+  <main class="galeria" id="galeria"></main>
+
+  <footer>hecho con cariño, pixel por pixel</footer>
+
+  <script src="/assets/js/proyectos.js"></script>
+  <script>
+    const hoy = new Date();
+    const galeria = document.getElementById("galeria");
+
+    for (const p of window.PROYECTOS) {
+      const fechaAbre = new Date(p.abre + "T00:00:00");
+      const abierto = hoy >= fechaAbre;
+      const fechaTxt = fechaAbre.toLocaleDateString("es", { day: "numeric", month: "long" });
+
+      const el = document.createElement(abierto ? "a" : "div");
+      el.className = "tarjeta marco-pixel" + (abierto ? "" : " sellada");
+      if (abierto) el.href = `/proyectos/${p.slug}/`;
+      el.innerHTML = `
+        <span class="icono">${p.icono}</span>
+        <h2>${p.titulo}</h2>
+        <p>${p.descripcion}</p>
+        <span class="estado">${abierto ? "▶ ABRIR" : "✝ SELLADO HASTA EL " + fechaTxt.toUpperCase()}</span>
+      `;
+      galeria.appendChild(el);
+    }
+  </script>
+</body>
+</html>
